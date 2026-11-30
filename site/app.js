@@ -12,10 +12,20 @@ function safeRecord(item) { return window.ArchiveData.valid(item, data); }
 function link(text, url) { const a = element('a', '', text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
 function photoPath(photo) { return photo && /^[a-f0-9]{64}\.(jpg|png|webp)$/.test(photo.file) ? `media/${photo.file}` : null; }
 function recordLink(item) { const a = element('a', ''); a.href = `record.html?id=${item.id}`; return a; }
+const imageObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const image = entry.target;
+    image.src = image.dataset.src;
+    delete image.dataset.src;
+    imageObserver.unobserve(image);
+  }
+}) : null;
+function deferImage(image, src) { image.loading = 'lazy'; if (imageObserver) { image.dataset.src = src; imageObserver.observe(image); } else image.src = src; }
 function mediaCard(item, video = false) {
   const article = element('article', 'media-card'); const a = recordLink(item);
   const frame = element('div', 'media-frame'); const src = photoPath(item.photos?.[0]);
-  if (src) { const img = element('img', ''); img.src = src; img.alt = item.title; img.loading = 'lazy'; frame.append(img); }
+  if (src) { const img = element('img', ''); img.alt = item.title; deferImage(img, src); frame.append(img); }
   if (video) {
     const mark = element('span', 'play-mark'); mark.setAttribute('aria-hidden', 'true');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24');
@@ -59,7 +69,7 @@ function render() {
     content.append(heading, meta); const arrow = element('span', 'arrow', '↗'); arrow.setAttribute('aria-hidden', 'true');
     row.append(date, content, arrow); $('list').append(row);
     const src = photoPath(item.photos?.[0]);
-    if (src) { const a = recordLink(item); const img = element('img', 'record-thumbnail'); img.src = src; img.alt = ''; img.loading = 'lazy'; a.setAttribute('aria-label', `${item.title} 사진 보기`); a.append(img); row.append(a); }
+    if (src) { const a = recordLink(item); const img = element('img', 'record-thumbnail'); img.alt = ''; deferImage(img, src); a.setAttribute('aria-label', `${item.title} 사진 보기`); a.append(img); row.append(a); }
   }
   if (!matches.length) $('list').append(element('div', 'empty', data.items.filter(safeRecord).length ? '조건에 맞는 기록이 없습니다. 검색어나 기간을 바꿔 보세요.' : '현재 이용 조건을 확인한 기록이 없습니다. 다음 수집에서 다시 확인합니다.'));
   $('more').hidden = matches.length <= limit;

@@ -24,6 +24,11 @@ class PagesCheckTests(unittest.TestCase):
         self.assertIn('중앙선거관리위원회 당선인공약', page)
         self.assertIn('국익 중심의 외교안보', page)
 
+    def test_root_404_recovers_known_routes_into_site_prefix(self):
+        fallback = (Path(__file__).resolve().parents[1] / '404.html').read_text(encoding='utf-8')
+        self.assertIn("'/explore.html'", fallback)
+        self.assertIn("location.replace(`/site${location.pathname}${location.search}${location.hash}`)", fallback)
+
     def test_legacy_site_path_redirects_to_homepage(self):
         redirect = (Path(__file__).resolve().parents[1] / 'site/site/index.html').read_text(encoding='utf-8')
         self.assertIn('content="0;url=/"', redirect)
@@ -35,6 +40,14 @@ class PagesCheckTests(unittest.TestCase):
         self.assertNotRegex(video, r'\scontrols(?:\s|>)')
         for attribute in ('autoplay', 'muted', 'loop', 'playsinline', 'disablepictureinpicture'):
             self.assertRegex(video, rf'\s{attribute}(?:\s|>)')
+
+    def test_site_font_subset_keeps_fallback_and_small_payload(self):
+        site = Path(__file__).resolve().parents[1] / 'site'
+        css = (site / 'style.css').read_text(encoding='utf-8')
+        total = sum((site / 'fonts' / name).stat().st_size for name in ('ArchiveText-Medium.woff2', 'ArchiveText-SemiBold.woff2'))
+        self.assertIn('font-family:"Archive Text",system-ui,sans-serif', css)
+        self.assertLess(total, 200_000)
+        self.assertIn('character-subset web fonts are renamed Archive Text', (site / 'THIRD_PARTY_NOTICES.txt').read_text(encoding='utf-8'))
 
     def test_home_filters_fit_two_columns_on_mobile(self):
         site = Path(__file__).resolve().parents[1] / 'site'
