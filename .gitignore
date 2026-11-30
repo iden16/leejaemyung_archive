@@ -17,3 +17,5 @@ site/media/
 .impeccable/
 
 # Creative film assets are included in the reviewed Pages build.
+
+.ruff_cache/

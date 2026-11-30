@@ -33,12 +33,12 @@ def main():
     (WORK / 'fonts').mkdir(exist_ok=True)
     # Reuse the site's licensed font; unpack WOFF2 for FFmpeg without changing glyphs.
     for weight in ('Medium', 'SemiBold'):
-        with TTFont(ROOT / f'site/fonts/Pretendard-{weight}.woff2') as font:
+        with TTFont(ROOT / f'site/fonts/ArchiveText-{weight}.woff2') as font:
             font.flavor = None
-            font.save(WORK / f'fonts/Pretendard-{weight}.ttf')
+            font.save(WORK / f'fonts/ArchiveText-{weight}.ttf')
     (WORK / 'fonts/OFL.txt').write_bytes((ROOT / 'site/fonts/OFL.txt').read_bytes())
-    font_filter = 'fonts/Pretendard-Medium.ttf'
-    bold_filter = 'fonts/Pretendard-SemiBold.ttf'
+    font_filter = 'fonts/ArchiveText-Medium.ttf'
+    bold_filter = 'fonts/ArchiveText-SemiBold.ttf'
     (WORK / 'captions/disclosure.txt').write_text('AI 창작 삽화', encoding='utf-8')
     for index, (asset, side, seconds, year, title, detail) in enumerate(SCENES):
         if not (WORK / f'{asset}.png').is_file():

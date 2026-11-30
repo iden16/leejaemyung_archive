@@ -1,3 +1,13 @@
+## 현재 작업 폴더 (2026-12-01)
+
+- `leejaemyung_archive_deploy/`: GitHub main과 동기화하는 운영 소스. Pages는 `site/`만 게시합니다.
+- `../leejaemyung_video_preview/`: 영상 원화·마스터·완성본. `scripts/render_film.py`로 중간 파일을 재생성합니다. 글꼴은 `site/fonts/ArchiveText-*.woff2`를 사용합니다.
+- `.archive/`, `../leejaemyung_archive_backups/`: 수집 원본·권리 근거·복원용 백업. 삭제하지 않습니다.
+- `../백업/정리보관-20261201.zip`: 이전 프로젝트 2개의 미커밋 수정과 Git 이력을 포함한 보관본. 압축 전후 파일별 SHA-256을 확인했습니다.
+- `Data/`, `image/`: 기존 원본 자료. 공개 화면의 사용 파일과 별도로 보존합니다.
+
+아래 작업 기록 중 미배포·글꼴·영상 길이에 관한 과거 설명은 당시 상태입니다. 현재 Pages 게시 방식은 GitHub Actions이며 영상은 61초, 웹폰트는 Archive Text 부분 집합 2종입니다.
+
 # 이재명 아카이브
 
 공익 목적의 비공식·비상업적 기록관. 운영 도메인은 https://leejaemyung.co.kr/ 입니다. GitHub Pages에 공개합니다. 자동 수집은 별도 운영 설정이 준비될 때까지 비활성 상태입니다.
@@ -8,7 +18,7 @@
 
 영상 제작은 기존 설치된 `imageio_ffmpeg`·`fontTools`와 사이트의 Pretendard 글꼴로 `py -3 scripts/render_film.py`를 실행합니다. 두 장면씩 그린 원화 4개와 개별 원화 `lawyer.png`·`oath.png`는 상위 `leejaemyung_video_preview/`에 있으며, 완성 MP4와 poster.jpg를 `site/film-preview/`에 복사합니다. 이 폴더의 영상과 포스터는 Git에 포함할 준비를 했습니다(아직 커밋하지 않음). 수집 실행에는 영상 제작 도구가 필요하지 않습니다. 음성·음악 없는 창작 삽화 영상이며 실제 기록 영상으로 분류하지 않습니다.
 
-Python 3.12 이상. 기존 루트 React/Vite 파일은 보존했고 새 시안은 `site/`의 정적 HTML/CSS/JS입니다.
+Python 3.12 이상. 서비스 소스는 `site/`의 정적 HTML/CSS/JS이며, 사용하지 않는 React/Vite 코드와 npm 빌드 설정은 제거했습니다.
 
 ```powershell
 py -3 -m pip install -r requirements.txt
