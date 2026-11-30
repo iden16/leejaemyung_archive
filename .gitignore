@@ -4,3 +4,16 @@ dist/
 .env.*
 !.env.example
 *.log
+
+__pycache__/
+site/data/*.json
+.archive/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sha256
+.playwright-mcp/
+site/media/
+.impeccable/
+
+# Creative film assets are included in the reviewed Pages build.

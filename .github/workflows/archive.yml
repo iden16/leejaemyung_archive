@@ -1,0 +1,90 @@
+name: Preserve and deploy archive
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: archive-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    # Disabled until preview approval and persistent storage configuration.
+    if: vars.ARCHIVE_ENABLED == 'true'
+    runs-on: [self-hosted, Windows, archive]
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      ARCHIVE_DATA_DIR: ${{ vars.ARCHIVE_DATA_DIR }}
+      ARCHIVE_BACKUP_DIR: ${{ vars.ARCHIVE_BACKUP_DIR }}
+      ARCHIVE_MIRROR_DIR: ${{ vars.ARCHIVE_MIRROR_DIR }}
+    steps:
+      - name: Validate persistent storage before checkout
+        shell: pwsh
+        run: |
+          $paths = @($env:ARCHIVE_DATA_DIR, $env:ARCHIVE_BACKUP_DIR)
+          if (-not [string]::IsNullOrWhiteSpace($env:ARCHIVE_MIRROR_DIR)) { $paths += $env:ARCHIVE_MIRROR_DIR }
+          $workspace = [IO.Path]::GetFullPath($env:GITHUB_WORKSPACE).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+          foreach ($path in $paths) {
+            if ([string]::IsNullOrWhiteSpace($path) -or -not [IO.Path]::IsPathFullyQualified($path)) { throw 'Persistent storage paths are required' }
+            $resolved = [IO.Path]::GetFullPath($path).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+            if ($resolved.StartsWith($workspace, [StringComparison]::OrdinalIgnoreCase) -or $workspace.StartsWith($resolved, [StringComparison]::OrdinalIgnoreCase)) { throw 'Storage must be outside checkout' }
+          }
+          if (($paths | ForEach-Object { [IO.Path]::GetFullPath($_).ToLowerInvariant() } | Select-Object -Unique).Count -ne $paths.Count) { throw 'Use distinct data and backup locations' }
+      - uses: actions/checkout@v4
+      - name: Install pinned dependencies and test
+        shell: pwsh
+        run: |
+          py -3 -m pip install -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          py -3 -m unittest discover -s tests -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve, verify backup, and export
+        shell: pwsh
+        run: |
+          $collectorArgs = @('scripts/archive.py', '--data-dir', $env:ARCHIVE_DATA_DIR, '--backup-dir', $env:ARCHIVE_BACKUP_DIR, '--limit', '120')
+          if (-not [string]::IsNullOrWhiteSpace($env:ARCHIVE_MIRROR_DIR)) { $collectorArgs += @('--mirror-dir', $env:ARCHIVE_MIRROR_DIR) }
+          py -3 -X utf8 @collectorArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check Pages files before packaging
+        shell: pwsh
+        run: |
+          py -3 scripts/check_pages.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Keep a downloadable copy of public site files
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-site-${{ github.run_id }}
+          path: site
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Record scheduled activity without publishing archive storage
+        if: github.event_name == 'schedule'
+        shell: pwsh
+        run: |
+          [DateTime]::UtcNow.ToString('o') | Set-Content .last-collection
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .last-collection
+          git commit -m 'Record scheduled collection activity'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

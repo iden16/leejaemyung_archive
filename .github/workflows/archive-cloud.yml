@@ -1,0 +1,95 @@
+name: GitHub-hosted archive (disabled until configured)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: archive-cloud-state
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: vars.CLOUD_ARCHIVE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify private state repository
+        env:
+          GH_TOKEN: ${{ secrets.ARCHIVE_STATE_TOKEN }}
+          STATE_REPO: ${{ vars.ARCHIVE_STATE_REPOSITORY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$STATE_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+          [[ "${STATE_REPO,,}" != "${GITHUB_REPOSITORY,,}" ]]
+          [[ "$(gh api "repos/$STATE_REPO" --jq '.private')" == 'true' ]]
+          [[ "$(gh api "repos/$STATE_REPO" --jq '.default_branch')" == 'main' ]]
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.ARCHIVE_STATE_REPOSITORY }}
+          token: ${{ secrets.ARCHIVE_STATE_TOKEN }}
+          ref: main
+          path: _archive_private_state
+      - name: Install dependencies and verify existing state
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -q
+          test -f _archive_private_state/archive.sqlite
+          PYTHONPATH=scripts python -c "from archive_store import verify_database; verify_database('_archive_private_state/archive.sqlite')"
+      - name: Collect, export, and verify backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/archive.py --data-dir "$GITHUB_WORKSPACE/_archive_private_state" --backup-dir "$RUNNER_TEMP/archive-backup" --limit 120
+          PYTHONPATH=scripts python -c "from archive_store import verify_database; verify_database('_archive_private_state/archive.sqlite')"
+          python scripts/check_pages.py
+      - name: Store private state before making any public output
+        env:
+          GH_TOKEN: ${{ secrets.ARCHIVE_STATE_TOKEN }}
+          STATE_REPO: ${{ vars.ARCHIVE_STATE_REPOSITORY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$STATE_REPO" --jq '.private')" == 'true' ]]
+          cd _archive_private_state
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- archive.sqlite
+          if [ -d objects ]; then git add -f -- objects; fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update private archive state'
+            git push origin HEAD:main
+          fi
+      - name: Prepare manually downloadable public snapshot
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-site-${{ github.run_id }}
+          path: site
+          if-no-files-found: error
+          retention-days: 7
+      - name: Prepare Pages artifact only when separately enabled
+        if: vars.CLOUD_DEPLOY_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    if: vars.CLOUD_DEPLOY_ENABLED == 'true'
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,0 +1,28 @@
+{
+  "president": {
+    "name": "청와대",
+    "base": "https://www.president.go.kr",
+    "policy": "https://www.president.go.kr/copyright-policy",
+    "selector": ".infoSystem",
+    "license": "공공누리 제4유형",
+    "list": "https://www.president.go.kr/",
+    "policy_hash": "f24fcb2e849cdbc27cd670f06def77243735220ea1de4196cc9847dd0240db47"
+  },
+  "korea": {
+    "name": "정책브리핑",
+    "base": "https://www.korea.kr",
+    "policy": "https://www.korea.kr/guide/copyRight.do",
+    "selector": ".copyright_box",
+    "license": "공공누리 제1유형",
+    "list": "https://www.korea.kr/sitemap_policy.xml",
+    "policy_hash": "2436e499b22f4b3ab59fd78ad0a3d4e77ac0351d91cf23e5671e0c111ae87ea4"
+  },
+  "gyeonggi": {
+    "name": "경기도뉴스포털",
+    "base": "https://gnews.gg.go.kr",
+    "policy": "https://www.kogl.or.kr/info/licenseType1.do",
+    "selector": "#popLicense",
+    "license": "공공누리 제1유형",
+    "policy_hash": "ed9983eb9c6340796d75d1fd4c2ad35f97c16fa92c2f53e44156b8b9afc3d8dd"
+  }
+}
