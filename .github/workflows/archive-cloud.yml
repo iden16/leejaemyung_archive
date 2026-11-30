@@ -2,8 +2,7 @@ name: Collect and publish archive
 on:
   workflow_dispatch:
   schedule:
-    # Temporary near-term probe; restore to 17 */6 * * * after one scheduled run starts.
-    - cron: '*/5 * * * *'
+    - cron: '17 */6 * * *'
 permissions:
   contents: read
 concurrency:
