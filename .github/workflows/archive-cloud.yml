@@ -2,7 +2,8 @@ name: Collect and publish archive
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 */6 * * *'
+    # Temporary near-term probe; restore to 17 */6 * * * after one scheduled run starts.
+    - cron: '*/5 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -84,6 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: write
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -92,6 +94,16 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+      - name: Verify live pages, records, and newly collected photos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t new_media < <(git diff --diff-filter=A --name-only HEAD^ HEAD -- 'site/media/*' | sed 's#^site/##')
+          python scripts/verify_live_deployment.py --base https://leejaemyung.co.kr/ --expected site/data/archive.json --media "${new_media[@]}"
       - name: Remove temporary Pages artifact after deployment
         if: always()
         env:
