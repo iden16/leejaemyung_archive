@@ -24,6 +24,13 @@ class PagesCheckTests(unittest.TestCase):
         self.assertIn('중앙선거관리위원회 당선인공약', page)
         self.assertIn('국익 중심의 외교안보', page)
 
+    def test_home_filters_fit_two_columns_on_mobile(self):
+        site = Path(__file__).resolve().parents[1] / 'site'
+        styles = (site / 'style.css').read_text(encoding='utf-8')
+        self.assertIn('.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}', styles)
+        self.assertIn('.filters .search-field,.filters .reset{grid-column:1/-1}', styles)
+        self.assertIn('.words-layout{grid-template-columns:minmax(0,1fr);gap:24px}', styles)
+
     def test_creator_statement_precedes_contact_on_every_contact_page(self):
         site = Path(__file__).resolve().parents[1] / 'site'
         statement = '제작자는 어떠한 정치 성향도 갖고 있지 않습니다.'
