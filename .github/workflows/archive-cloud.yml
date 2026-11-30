@@ -2,7 +2,7 @@ name: Collect and publish archive
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '0 20 * * *'
 permissions:
   contents: read
 concurrency:
