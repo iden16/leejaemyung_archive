@@ -9,6 +9,30 @@ from check_pages import check
 
 
 class PagesCheckTests(unittest.TestCase):
+    def test_profile_gallery_explains_unlicensed_images_and_cites_embedded_photo(self):
+        page = (Path(__file__).resolve().parents[1] / 'site/biography.html').read_text(encoding='utf-8')
+        self.assertIn('13개 프로필 시기', page)
+        self.assertIn('중앙선거관리위원회 도서관 저작권 안내', page)
+        self.assertIn('사진 출처 · 경기도 열린도지사실', page)
+        self.assertEqual(page.count('이용조건 미확인<br>원문에서 보기'), 12)
+
+    def test_pledges_page_and_home_navigation_are_shipped(self):
+        site = Path(__file__).resolve().parents[1] / 'site'
+        self.assertTrue((site / 'pledges.html').is_file())
+        self.assertIn('pledges.html', (site / 'index.html').read_text(encoding='utf-8'))
+        page = (site / 'pledges.html').read_text(encoding='utf-8')
+        self.assertIn('중앙선거관리위원회 당선인공약', page)
+        self.assertIn('국익 중심의 외교안보', page)
+
+    def test_creator_statement_precedes_contact_on_every_contact_page(self):
+        site = Path(__file__).resolve().parents[1] / 'site'
+        statement = '제작자는 어떠한 정치 성향도 갖고 있지 않습니다.'
+        for page in site.glob('*.html'):
+            text = page.read_text(encoding='utf-8')
+            if 'idencorp@naver.com' in text:
+                self.assertIn(statement, text, page.name)
+                self.assertLess(text.index(statement), text.index('idencorp@naver.com'), page.name)
+
     def test_unlinked_files_still_ship_in_pages_artifact(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

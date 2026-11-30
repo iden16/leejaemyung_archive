@@ -23,7 +23,7 @@ function render() {
   if(!selected.length)root.append(node('p',view==='timeline'?'이 시기의 수집 자료는 아직 없습니다. 주요 이력은 위 공식 출처에서 확인할 수 있습니다.':'이 날짜에 공개 가능한 수집 자료가 없습니다. 다른 기록일을 선택해 주세요.','empty'));
   $('explore-more').hidden=selected.length<=shown;$('explore-more').textContent=`기록 더 보기 (${Math.min(shown,selected.length)} / ${selected.length})`;
 }
-const factSources=new Set(['https://theminjoo.kr/main/sub/news/view.php?brd=11&post=1052870&search=&sno=8500','https://theminjoo.kr/main/sub/news/view.php?brd=230&post=1205116&search=&sno=1100','https://puac.go.kr/lang/kr/view/intrcn/int_chp_pro.jsp','https://en.president.go.kr/president','https://kookbang.dema.mil.kr/newsWeb/20250605/2/ATCE_CTGR_0030010000/view.do','https://www.korea.kr/news/policyNewsView.do?newsId=148943945']);
+const factSources=new Set(['https://info.nec.go.kr/','https://theminjoo.kr/main/sub/news/view.php?brd=11&post=1052870&search=&sno=8500','https://theminjoo.kr/main/sub/news/view.php?brd=230&post=1205116&search=&sno=1100','https://puac.go.kr/lang/kr/view/intrcn/int_chp_pro.jsp','https://en.president.go.kr/president','https://kookbang.dema.mil.kr/newsWeb/20250605/2/ATCE_CTGR_0030010000/view.do','https://www.korea.kr/news/policyNewsView.do?newsId=148943945']);
 function select(ids,title,note,milestones=[]) {
   selected=[...new Set(ids)].map(id=>items.get(id)).filter(Boolean).sort((x,y)=>Number(Boolean(photo(y)))-Number(Boolean(photo(x))));shown=12;
   $('selection-title').textContent=title;$('selection-note').textContent=note;$('milestones').replaceChildren();

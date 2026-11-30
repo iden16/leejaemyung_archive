@@ -15,6 +15,7 @@ SCENES = [
     ('lawyer', None, 7, '1989 — 1994', '변호사와\n시민활동가로', '1989년 변호사 개업\n인권·노동 분야 활동\n1994년 성남 참여연대 집행위원장'),
     ('local', 0, 7, '2010 · 2014', '성남시장', '2010년 제19대 성남시장 취임\n2014년 제20대 성남시장 취임'),
     ('local', 1, 7, '2018', '경기도지사', '2018년 7월\n제35대 경기도지사 취임'),
+    ('leadership', 0, 5, '2022.03.09', '제20대 대통령 선거', '더불어민주당 후보로 출마\n선거 결과: 낙선'),
     ('leadership', 1, 5, '2022.06 · 2024.04', '국회의원 당선', '인천 계양을 보궐선거에서 첫 당선\n2024년 같은 지역구에서 재선'),
     ('leadership', 0, 5, '2022.08 · 2024.08', '더불어민주당\n대표 선출', '2022년 8월 28일 첫 선출\n2024년 8월 18일 연임'),
     ('oath', None, 6, '2025.06.04', '제21대\n대통령 당선', '대통령 임기 시작\n국회의사당 로텐더홀에서 취임선서'),
@@ -72,7 +73,7 @@ def main():
     run(['-i', 'film-master.mp4', '-vf', 'scale=960:540:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '31',
          '-an', '-movflags', '+faststart', 'lee-life-pencil-preview.mp4'])
     (WORK / 'scenes.json').write_text(json.dumps(SCENES, ensure_ascii=False, indent=2), encoding='utf-8')
-    run(['-ss', '53', '-i', 'lee-life-pencil-preview.mp4', '-frames:v', '1', 'poster.jpg'])
+    run(['-ss', '58', '-i', 'lee-life-pencil-preview.mp4', '-frames:v', '1', 'poster.jpg'])
     print('영상 생성 완료: ' + str(WORK / 'lee-life-pencil-preview.mp4'))
 
 

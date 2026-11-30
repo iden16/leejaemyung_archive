@@ -14,7 +14,7 @@ def check(site):
     site = Path(site).resolve()
     errors = []
     media_files = set()
-    for name in ('index.html', 'biography.html', 'explore.html', 'record.html', 'about.html',
+    for name in ('index.html', 'biography.html', 'explore.html', 'record.html', 'about.html', 'pledges.html',
                  'CNAME', 'data/archive.json', 'film-preview/lee-life-pencil-preview.mp4',
                  'film-preview/poster.jpg'):
         if not (site / name).is_file():

@@ -20,6 +20,8 @@ MILESTONES = [
     {'date': '2010-07', 'title': '제19대 성남시장 취임'},
     {'date': '2014-07', 'title': '제20대 성남시장 취임'},
     {'date': '2018-07', 'title': '제35대 경기도지사 취임'},
+    {'date': '2022-03-09', 'title': '제20대 대통령선거 낙선',
+     'sourceUrl': 'https://info.nec.go.kr/', 'source': '중앙선거관리위원회 선거통계시스템'},
     {'date': '2022-06', 'role': 'assembly', 'title': '제21대 국회의원 임기 시작'},
     {'date': '2022-08-28', 'role': 'party', 'title': '더불어민주당 대표 첫 당선',
      'sourceUrl': 'https://theminjoo.kr/main/sub/news/view.php?brd=11&post=1052870&search=&sno=8500', 'source': '더불어민주당 공식 수락연설'},

@@ -148,10 +148,19 @@ class IndexTests(unittest.TestCase):
         self.assertTrue(all(not y['ids'] for y in result['timeline']))
         self.assertIn('1964',json.dumps(result))
 
+    def test_presidential_election_loss_is_displayed_by_timeline_source_filter(self):
+        script = (Path(__file__).resolve().parents[1] / 'site/explore.js').read_text(encoding='utf-8')
+        self.assertIn("'https://info.nec.go.kr/'", script)
+        result = archive_index.build([])
+        facts = {m['date']: m for year in result['timeline'] for m in year['milestones']}
+        self.assertIn('제20대 대통령선거 낙선', facts['2022-03-09']['title'])
+
     def test_party_elections_and_early_life_have_separate_dates_and_sources(self):
         facts = {m['date']: m for m in archive_index.MILESTONES}
         self.assertIn('검정고시', facts['1978']['title'])
         self.assertIn('변호사', facts['1989']['title'])
+        self.assertIn('낙선', facts['2022-03-09']['title'])
+        self.assertEqual(facts['2022-03-09']['sourceUrl'], 'https://info.nec.go.kr/')
         self.assertIn('첫 당선', facts['2022-08-28']['title'])
         self.assertIn('연임', facts['2024-08-18']['title'])
         self.assertIn('당선', facts['2025-06-04']['title'])
