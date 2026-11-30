@@ -24,6 +24,11 @@ class PagesCheckTests(unittest.TestCase):
         self.assertIn('중앙선거관리위원회 당선인공약', page)
         self.assertIn('국익 중심의 외교안보', page)
 
+    def test_legacy_site_path_redirects_to_homepage(self):
+        redirect = (Path(__file__).resolve().parents[1] / 'site/site/index.html').read_text(encoding='utf-8')
+        self.assertIn('content="0;url=/"', redirect)
+        self.assertIn('href="https://leejaemyung.co.kr/"', redirect)
+
     def test_home_life_film_autoplays_without_native_controls(self):
         page = (Path(__file__).resolve().parents[1] / 'site/index.html').read_text(encoding='utf-8')
         video = page.split('<video id="life-film"', 1)[1].split('</video>', 1)[0]
