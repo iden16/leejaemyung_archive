@@ -17,7 +17,7 @@
 
 # 이재명 아카이브
 
-공익 목적의 비공식·비상업적 기록관. 운영 도메인은 https://leejaemyung.co.kr/ 입니다. GitHub Pages에 공개합니다. GitHub Actions에서 6시간마다 수집·검증 후 홈페이지를 갱신합니다.
+공익 목적의 비공식·비상업적 기록관. 운영 도메인은 https://leejaemyung.co.kr/ 입니다. GitHub Pages에 공개합니다. GitHub Actions에서 매일 한 번 수집·검증 후 홈페이지를 갱신합니다.
 
 ## 실행
 
@@ -92,7 +92,7 @@ py -3 scripts/archive.py --restore ../archive-backups/archive-TIMESTAMP.sqlite -
 - 비공개 상태: `iden16/leejaemyung_archive_state`의 `main`. DB와 원본 objects만 보관하며 이 저장소의 Actions는 비활성화했습니다.
 - 인증: 상태 저장소에만 연결된 쓰기 가능한 SSH Deploy key를 공개 저장소의 `ARCHIVE_STATE_SSH_KEY` secret에 암호화해 등록합니다. 개인 계정 전체 권한 토큰은 실행기에 저장하지 않습니다. 공개 결과 커밋·Pages 배포에는 실행마다 발급되는 `GITHUB_TOKEN`을 사용합니다.
 - 변수: `ARCHIVE_STATE_REPOSITORY=iden16/leejaemyung_archive_state`, `CLOUD_ARCHIVE_ENABLED=true`, `CLOUD_DEPLOY_ENABLED=true`. 과거 자체 실행기 방식인 `ARCHIVE_ENABLED`는 false이고 `archive.yml`도 비활성화했습니다.
-- 예약: UTC `17 */6 * * *`, 한국 시각 03:17·09:17·15:17·21:17. GitHub 사정으로 실제 시작은 지연될 수 있습니다. 매 실행 30개 항목을 확인하고 대기열을 이어갑니다.
+- 예약: UTC `0 20 * * *`, 한국 시각 매일 05:00. GitHub 사정으로 실제 시작은 지연될 수 있습니다. 매 실행 30개 항목을 확인하고 대기열을 이어갑니다.
 - 순서: 공개 접근 차단 확인 → SSH로 상태 체크아웃 → DB·원본 해시 검증 → 수집·백업 검증 → 비공개 저장 → 공개 JSON·사진을 main에 커밋 → Pages 배포. 익명 API가 404일 때만 비공개 후보로 인정하고, 실제 SSH 체크아웃도 성공해야 실행합니다. 공개됨·통신 오류·권한 실패 시 중단합니다.
 - 일반 소스 배포와 자동수집은 같은 동시 실행 그룹으로 직렬 처리합니다. 공개 데이터도 main에 남으므로 다음 소스 배포가 과거 자료로 덮어쓰지 않습니다.
 - 임시 Pages artifact는 1일 보관 상한을 두고 배포 직후 제거합니다. 중복 다운로드용 산출물은 만들지 않습니다. 유료 실행기·Git LFS·외부 유료 DB는 사용하지 않습니다.
